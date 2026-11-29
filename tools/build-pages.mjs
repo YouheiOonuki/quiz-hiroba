@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { esc } from './share-stub.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -34,8 +35,6 @@ export const EXTRA_PAGES = [
   { path: 'mainichi/', icon: '📅', h1: '毎日 1 問', hub: '日付で決まる 1 日 1 問。元素・年号・首都・百人一首が日替わり', order: 0.5,
     files: ['mainichi-calc.js', 'mainichi/mainichi.js', 'mainichi/guide.html'] },
 ];
-
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export function loadTopics() {
   return fs.readdirSync(path.join(ROOT, 'topics'))
