@@ -61,7 +61,7 @@ export function buildGenso(generated = today()) {
   return JSON.stringify(data, null, 2) + '\n';
 }
 
-export function buildShuto(generated = today()) {
+function buildShuto(generated = today()) {
   const byId = Object.fromEntries(SHUTO.rows.map(r => [r[0], r]));
   const items = shutoTopic.items.map(it => {
     const r = byId[it.id];

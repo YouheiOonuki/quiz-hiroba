@@ -82,7 +82,7 @@ function pickWater(cap, labels) {
 }
 
 // 昔の公式名は、ラテン文字で書く言語のうち日本語の言語名を決めたものだけ（ほかの文字は画面で読めない人が多いので出さない）
-export const LANG = { en: '英語', fr: 'フランス語', nl: 'オランダ語', de: 'ドイツ語', es: 'スペイン語', pt: 'ポルトガル語', it: 'イタリア語', la: 'ラテン語' };
+const LANG = { en: '英語', fr: 'フランス語', nl: 'オランダ語', de: 'ドイツ語', es: 'スペイン語', pt: 'ポルトガル語', it: 'イタリア語', la: 'ラテン語' };
 /** P1448 公式名で終了（P582）のあるもの: 言語が LANG にある・ラテン文字だけ・終了の精度が年以上・いまの公式名（終了の無いもの）やラベルと違う。いちばん新しく終わった 1 つ */
 function pickFormerName(cap) {
   const now = new Set([cap.en, ...best(cap.claims.P1448).filter((c) => !c.qualifiers.P582).map((c) => c.value.text)].filter(Boolean).map((s) => s.toLowerCase()));
@@ -178,7 +178,7 @@ function render(snap, rows, unmatched) {
   return lines.join('\n') + '\n';
 }
 
-export function generate() {
+function generate() {
   const snap = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/wikidata-shuto.json'), 'utf8'));
   const shuto = require(path.join(ROOT, 'topics/shuto.js'));
   const Ooh = require(path.join(ROOT, 'ooh.js'));
