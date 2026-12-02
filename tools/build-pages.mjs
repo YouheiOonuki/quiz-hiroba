@@ -27,7 +27,7 @@ const CHECK = process.argv.includes('--check');
 const BASE = 'https://yorozu-craft.com/quiz-hiroba/';
 
 // 手で書いたページ（題材ではないもの）。入口のカード・sitemap・sw.js の最初に取っておくファイルに入る
-export const EXTRA_PAGES = [
+const EXTRA_PAGES = [
   { path: 'hyakunin/', icon: '🎴', h1: '百人一首 読み上げ', hub: '100首を端末の声で。ランダム・番号順・序歌・間隔・残り枚数', order: 2.5,
     files: ['hyakunin-data.js', 'yomiage.js', 'yomiage-ui.js', 'hyakunin/guide.html'] },
   { path: 'hayaoshi/', icon: '🔔', h1: '早押しボタン（クイズ大会セット）', hub: '1台を2〜4人で。正解・不正解の音、ドラムロール、得点。問題も出せる', order: 6,
