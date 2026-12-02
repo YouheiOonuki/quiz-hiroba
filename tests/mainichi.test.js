@@ -86,7 +86,7 @@ test('記録: 同じ日は 1 回だけ、続けた日数・正解数、400 日�
   assert.deepEqual(M.normalizeLog({ days: { '2026-10-01': { ok: 'yes', pick: 5 } } }).days['2026-10-01'], { ok: 0, pick: '' });
 });
 
-test('ページの決まり: 答える画面は広告の script なし・消すボタン・使い方は自動広告', () => {
+test('ページの決まり: 答える画面と使い方は広告の script なし・消すボタン', () => {
   const root = path.join(__dirname, '..');
   const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
   const html = read('mainichi/index.html');
