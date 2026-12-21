@@ -2,7 +2,7 @@
 //   node tools/build-data.mjs          書き出す
 //   node tools/build-data.mjs --check  書き出した結果とファイルが違えば終了コード 1（tests/opendata.test.js と同じ確認）
 // data/genso.json・data/shuto.json は手で直さない。文は ooh.js が ooh-genso.js・ooh-shuto.js から作ったもの（画面と同じ関数 factsFor）を、
-// 名前は topics/genso.js・topics/shuto.js を、出典と確認日は constants.js と各データファイルを使う。
+// 名前は topics/genso.js・countries.js を、出典と確認日は constants.js と各データファイルを使う。
 // generated（生成日。ACCEPTANCE 7.10.3 e）: 中身（generated を除く）が今のファイルと同じなら、今のファイルの generated をそのまま使う。
 //   中身が変わったときだけ、その日（日本時間。環境変数 GENERATED=YYYY-MM-DD で指定もできる）になる（seido-keisan の tools/build-data.mjs と同じ決まり）
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -17,7 +17,7 @@ const C = require(join(root, 'constants.js'));
 const GENSO = require(join(root, 'ooh-genso.js'));
 const SHUTO = require(join(root, 'ooh-shuto.js'));
 const gensoTopic = require(join(root, 'topics/genso.js'));
-const shutoTopic = require(join(root, 'topics/shuto.js'));
+const countries = require(join(root, 'countries.js'));
 
 const SITE = 'https://yorozu-craft.com/quiz-hiroba/';
 const DATA_URL = SITE + 'data/';
@@ -63,7 +63,7 @@ export function buildGenso(generated = today()) {
 
 function buildShuto(generated = today()) {
   const byId = Object.fromEntries(SHUTO.rows.map(r => [r[0], r]));
-  const items = shutoTopic.items.map(it => {
+  const items = countries.items.map(it => {
     const r = byId[it.id];
     return {
       id: it.id, country: it.country, capital: it.capital,
@@ -72,7 +72,7 @@ function buildShuto(generated = today()) {
     };
   });
   const data = {
-    ...head('世界の首都のまめちしき（名前の由来・創設の年・そばの水域・昔の公式名）', 'shuto.json', 'shuto/'),
+    ...head('世界の首都のまめちしき（名前の由来・創設の年・そばの水域・昔の公式名）', 'shuto.json', ''),
     generated_from: 'data/wikidata-shuto.json（Wikidata の写し）→ ooh-shuto.js（tools/build-ooh-shuto.mjs）→ ooh.js の文の規則を tools/build-data.mjs で書き出し',
     checked: SHUTO.retrieved,
     checked_detail: { wikidata_retrieved: SHUTO.retrieved, country_and_capital_names: C.shuto.checked },

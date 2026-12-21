@@ -3,7 +3,7 @@
   "license": "CC0-1.0",
   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
   "publisher": "yorozu-craft（Youhei Oonuki）",
-  "homepage": "https://yorozu-craft.com/quiz-hiroba/shuto/",
+  "homepage": "https://yorozu-craft.com/quiz-hiroba/",
   "data_url": "https://yorozu-craft.com/quiz-hiroba/data/shuto.json",
   "repository": "https://github.com/YouheiOonuki/quiz-hiroba",
   "generated_from": "data/wikidata-shuto.json（Wikidata の写し）→ ooh-shuto.js（tools/build-ooh-shuto.mjs）→ ooh.js の文の規則を tools/build-data.mjs で書き出し",
@@ -12,7 +12,7 @@
     "wikidata_retrieved": "2026-10-01",
     "country_and_capital_names": "2026-09-25"
   },
-  "generated": "2026-11-22",
+  "generated": "2026-12-22",
   "source": [
     "https://www.wikidata.org/",
     "https://www.mofa.go.jp/mofaj/area/index.html"

@@ -1,7 +1,7 @@
 // 共有される結果（yorozu-plans K124・企画書 60）の着地ページを作る（クイズ広場の題材ごとに 1 つ）
 //   node tools/build-share.mjs          作る（<題材>/s/index.html）
 //   node tools/build-share.mjs --check  今のファイルと同じかだけを確かめる（tests から呼ぶ）
-// 結果の種類 = 題材（6 つ。12 以内）。OG 画像（<題材>/s/og.png）は tools/make-share-og.mjs（Playwright）で作る
+// 結果の種類 = 題材（4 つ。12 以内）。OG 画像（<題材>/s/og.png）は tools/make-share-og.mjs（Playwright）で作る
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stubHtml, ogHtml, writeAll } from './share-stub.mjs';

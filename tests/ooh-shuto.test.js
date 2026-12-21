@@ -6,7 +6,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const Ooh = require('../ooh.js');
 const data = require('../ooh-shuto.js');
-const shuto = require('../topics/shuto.js');
+const shuto = require('../countries.js');
 const kokki = require('../topics/kokki.js');
 const genso = require('../topics/genso.js');
 const ROOT = path.join(__dirname, '..');
@@ -122,18 +122,14 @@ test('突き合わせられないもの（タラワ・グアテマラ市・マ�
   }
 });
 
-test('首都クイズのページは ooh.js と ooh-shuto.js を題材より先に読む。元素のページは ooh-shuto.js を読まない', () => {
-  const html = fs.readFileSync(path.join(ROOT, 'shuto/index.html'), 'utf8');
-  const a = html.indexOf('../ooh.js'), b = html.indexOf('../ooh-shuto.js'), c = html.indexOf('../topics/shuto.js');
-  assert.ok(a > 0 && a < b && b < c);
-  assert.match(html, /id="ooh-more"/);
-  assert.ok(!fs.readFileSync(path.join(ROOT, 'genso/index.html'), 'utf8').includes('ooh-shuto.js'));
+test('ooh-shuto.js を読む画面は無い（公開データ data/shuto.json の元だけ）。元素のページも読まない', () => {
+  for (const f of ['index.html', 'genso/index.html', 'kokki/index.html', 'hayaoshi/index.html']) assert.ok(!fs.readFileSync(path.join(ROOT, f), 'utf8').includes('ooh-shuto.js'), f);
   // 元素の一言は変わらない
   assert.ok(Ooh.factsFor('genso', genso.items[0], { genso: require('../ooh-genso.js') }).length >= 2);
 });
 
-test('使い方ページと README に Wikidata・CC0・取得日', () => {
-  const g = fs.readFileSync(path.join(ROOT, 'guide.html'), 'utf8');
+test('公開データ（data/shuto.json）と README に Wikidata・CC0・取得日', () => {
+  const g = fs.readFileSync(path.join(ROOT, 'data/shuto.json'), 'utf8');
   assert.ok(g.includes('https://www.wikidata.org/'));
   assert.ok(g.includes('CC0'));
   assert.ok(g.includes('2026-10-01'));

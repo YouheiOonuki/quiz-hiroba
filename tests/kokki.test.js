@@ -1,11 +1,11 @@
-// 国旗クイズ（K88）のテスト: 国名が首都クイズと同じ、旗のファイルとライセンス、レベルの選択肢の作り方
+// 国旗クイズ（K88）のテスト: 国名が countries.js と同じ、旗のファイルとライセンス、レベルの選択肢の作り方
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Calc = require('../calc.js');
 const kokki = require('../topics/kokki.js');
-const shuto = require('../topics/shuto.js');
+const countries = require('../countries.js');
 const ROOT = path.join(__dirname, '..');
 const byId = (id) => kokki.items.find((x) => x.id === id);
 
@@ -15,14 +15,14 @@ test('196 か国。id・国名・ISO の 2 文字が重ならない', () => {
   for (const it of kokki.items) assert.match(it.code, /^[a-z]{2}$/, it.id);
 });
 
-test('国名と地域は世界の首都クイズ（外務省の表記）と同じ。足したのは 4 か国と日本だけ', () => {
-  for (const s of shuto.items) {
+test('国名と地域は countries.js（外務省の表記）と同じ。足したのは 4 か国と日本だけ', () => {
+  for (const s of countries.items) {
     const k = byId(s.id);
     assert.ok(k, s.id);
     assert.equal(k.country, s.country, s.id);
     assert.equal(k.region, s.region, s.id);
   }
-  const extra = kokki.items.filter((x) => !shuto.items.some((s) => s.id === x.id)).map((x) => x.country).sort();
+  const extra = kokki.items.filter((x) => !countries.items.some((s) => s.id === x.id)).map((x) => x.country).sort();
   assert.deepEqual(extra, ['イスラエル国', 'シンガポール共和国', 'バチカン市国', 'モナコ公国', '日本'].sort());
   for (const bad of ['台湾', '北朝鮮', 'パレスチナ', '香港', 'マカオ']) assert.ok(!kokki.items.some((x) => x.country.includes(bad)), bad);
 });
@@ -107,18 +107,18 @@ test('説明と出典のリンク: 似た旗の組を出す。日本は外務省
   assert.equal(kokki.link(byId('france')).href, 'https://www.mofa.go.jp/mofaj/area/france/data.html');
 });
 
-test('国旗のページ: AdSense は meta だけ。首都クイズのデータを先に読む。旗は最初に取っておかない', () => {
+test('国旗のページ: AdSense は meta だけ。countries.js を先に読む。旗は最初に取っておかない', () => {
   const html = fs.readFileSync(path.join(ROOT, 'kokki/index.html'), 'utf8');
   assert.ok(!/adsbygoogle\.js/.test(html));
   assert.equal((html.match(/name="google-adsense-account"/g) || []).length, 1);
-  assert.ok(html.indexOf('../topics/shuto.js') < html.indexOf('../topics/kokki.js'));
+  assert.ok(html.indexOf('../countries.js') > 0 && html.indexOf('../countries.js') < html.indexOf('../topics/kokki.js'));
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   assert.ok(sw.includes("'./kokki/'") && sw.includes("'./topics/kokki.js'"));
   assert.ok(!sw.includes('flags/'), '旗の絵は問題に出たときに読む');
-  assert.equal((sw.match(/'\.\/topics\/shuto\.js'/g) || []).length, 1, 'shuto.js は 1 回だけ');
+  assert.equal((sw.match(/'\.\/countries\.js'/g) || []).length, 1, 'countries.js は 1 回だけ');
   const hub = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  assert.equal((hub.match(/topics\/shuto\.js/g) || []).length, 1);
-  assert.ok(hub.indexOf('topics/shuto.js') < hub.indexOf('topics/kokki.js'));
+  assert.equal((hub.match(/countries\.js/g) || []).length, 1);
+  assert.ok(hub.indexOf('countries.js') < hub.indexOf('topics/kokki.js'));
 });
 
 test('国 → 旗: 答えたあとの旗の下の字（正解・選んだ誤答・選んでいない誤答）', () => {
