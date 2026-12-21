@@ -8,7 +8,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const Ooh = require('../ooh.js');
 const genso = require('../topics/genso.js');
-const shuto = require('../topics/shuto.js');
+const shuto = require('../countries.js');
 
 const root = path.join(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');

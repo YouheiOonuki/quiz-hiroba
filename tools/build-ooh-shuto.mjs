@@ -180,7 +180,7 @@ function render(snap, rows, unmatched) {
 
 function generate() {
   const snap = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/wikidata-shuto.json'), 'utf8'));
-  const shuto = require(path.join(ROOT, 'topics/shuto.js'));
+  const shuto = require(path.join(ROOT, 'countries.js'));
   const Ooh = require(path.join(ROOT, 'ooh.js'));
   const sentenceOf = (f) => Ooh.shutoSentence(f, { lang: LANG });
   const okText = (text) => !Ooh.problem({ text, src: { label: 'Wikidata', url: 'https://www.wikidata.org/' } });

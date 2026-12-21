@@ -403,25 +403,8 @@ details > summary:focus-visible { outline: 2px solid var(--accent); outline-offs
   body.print-mode .sheet + .sheet { break-before: page; page-break-before: always; }
 }
 
-/* 百人一首 読み上げ（/hyakunin/）。歌は大きく、声が無い端末では読み手がこれを見て読む */
-.voice-line { text-align: center; }
-.voice-line.warn { color: var(--text); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 0.5rem 0.7rem; }
+/* 早押しボタンの題材の選び（/hayaoshi/） */
 .voice-select { width: 100%; min-height: 44px; font: inherit; padding: 0.3rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }
-.rate-range { width: 100%; min-height: 44px; accent-color: var(--accent); }
-.yomi-card { text-align: center; cursor: default; min-height: 11rem; }
-.yomi-label { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; }
-.yomi-kami, .yomi-shimo { font-size: 1.55rem; line-height: 1.6; font-weight: 700; opacity: 0.55; transition: opacity 0.2s; }
-.yomi-kami.now, .yomi-shimo.now { opacity: 1; color: var(--accent); }
-.yomi-shimo.dim { visibility: hidden; }
-.yomi-kana { margin-top: 0.5rem; }
-.yomi-hidden { font-size: 1.1rem; color: var(--muted); padding: 2rem 0; }
-.yomi-status { text-align: center; min-height: 1.5em; font-weight: 600; margin: 0.2rem 0 0.8rem; }
-.yomi-sub { justify-content: center; margin: 0; }
-.yomi-page .play-bar .score { font-size: 0.88rem; }
-.yomi-page .play-bar .btn-ghost { white-space: nowrap; }
-.done-list { padding-left: 2.2rem; font-size: 0.85rem; }
-.done-list li { padding: 0.15rem 0; }
-@media (min-width: 600px) { .yomi-kami, .yomi-shimo { font-size: 2rem; } }
 
 /* 高齢者向けの題材（昭和クイズ。topics/*.js の page.big）: 字とボタンを大きく、選択肢は 1 列 */
 .noads { font-size: 0.9rem; color: var(--text); margin-top: 0.4rem; }
@@ -562,18 +545,6 @@ kbd { font-family: inherit; border: 1px solid var(--border); border-bottom-width
 .result-miss img.miss-flag { width: 32px; height: 24px; border: 1px solid var(--border); background: #fff; vertical-align: middle; margin-right: 0.4em; }
 @media screen and (max-width: 560px) { .sheet-list li.has-flag .cs { flex-basis: 100%; } }
 
-/* 毎日 1 問（mainichi/。K37） */
-.mn-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; margin-bottom: 0.4rem; }
-.mn-nav .btn-ghost:disabled { opacity: 0.4; cursor: default; }
-.mn-date { font-weight: 700; text-align: center; font-size: 0.95rem; }
-.mn-topic { margin: 0.2rem 0 0; color: var(--muted); }
-.mn-stats { margin: 0.8rem 0 0; text-align: center; }
-/* 直近 28 日の升目（7 列 × 4 行、右下がきょう。Q-311） */
-.mn-grid { display: grid; grid-template-columns: repeat(7, 2rem); gap: 0.3rem; justify-content: center; margin: 0.6rem 0 0; }
-.mn-grid[hidden] { display: none; }
-.mn-cell { width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 6px; font-size: 1.1rem; line-height: 1; color: var(--text); }
-.mn-cell.today { border: 3px solid var(--text); }
-
 /* そのページだけの説明（yorozu-plans QUEUE Q-017） */
 .topic-about { font-size: 0.92rem; line-height: 1.75; margin: 0.8rem 0 0.4rem; }
 
@@ -599,38 +570,6 @@ body.playing #scr-menu { margin-top: 1.2rem; }
 .burst i:nth-child(3n) { border-color: var(--accent); }
 .burst i:nth-child(3n+1) { border-color: #e0a800; }
 @media (prefers-reduced-motion: reduce) { .fx-ok, .fx-ng, .score.fx-bump, .fb-title.ok, .fb-title.ng, .burst i { animation: none; } }
-
-/* 百人一首 読み上げ（yorozu-plans ROADMAP 7.60 段 2 の 5）: 畳の上の札。歌は縦書きで、上の句と下の句が 1 列ずつ */
-.tatami {
-  --tatami-a: #c9cf8f; --tatami-b: #bcc37f; --tatami-edge: #3e5a3a;
-  background:
-    repeating-linear-gradient(90deg, var(--tatami-a) 0 2px, var(--tatami-b) 2px 4px);
-  border: 6px solid var(--tatami-edge); border-radius: 10px; padding: 1.1rem 0.8rem; margin-bottom: 0.8rem;
-}
-@media (prefers-color-scheme: dark) { .tatami { --tatami-a: #4a4f2c; --tatami-b: #41462a; --tatami-edge: #1f2e1d; } }
-.fuda {
-  writing-mode: vertical-rl; white-space: pre; margin: 0 auto; background: #f8f2e2; color: #2b2118;
-  border: 2px solid #8b5a2b; border-radius: 6px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-  font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif; letter-spacing: 0.08em;
-}
-.fuda-hero { padding: 0.6rem 0.5rem; font-size: 0.9rem; line-height: 1.9; width: fit-content; }
-.fuda-stage { padding: 0.8rem; }
-.fuda-stage .start-row { margin: 0.6rem 0 0; }
-.voice-line { margin-top: 0.2rem; }
-.yomi-stage { padding: 0.8rem 0.6rem; }
-.yomi-stage .yomi-label { color: #2b3a24; font-weight: 600; }
-@media (prefers-color-scheme: dark) { .yomi-stage .yomi-label { color: #e4e8c8; } }
-/* 札の中は横に並べ、上の句を右・下の句を左に（各句は縦書きの 1 列） */
-.yomi-fuda { writing-mode: horizontal-tb; display: flex; flex-direction: row-reverse; justify-content: center; align-items: flex-start; gap: 0.7rem; width: fit-content; padding: 1rem 0.8rem; }
-.yomi-fuda .yomi-kami, .yomi-fuda .yomi-shimo { writing-mode: vertical-rl; white-space: nowrap; }
-.yomi-fuda .yomi-kami, .yomi-fuda .yomi-shimo { font-size: 1.3rem; line-height: 1.5; margin: 0; }
-.yomi-fuda .yomi-kami.now, .yomi-fuda .yomi-shimo.now { color: #8b1a1a; }
-.yomi-stage .yomi-kana { color: #2b3a24; }
-@media (prefers-color-scheme: dark) { .yomi-stage .yomi-kana { color: #e4e8c8; } }
-@keyframes fuda-deal { 0% { transform: translateY(-1.2rem) rotate(-4deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
-.yomi-fuda.deal { animation: fuda-deal 0.35s ease-out; }
-@media (prefers-reduced-motion: reduce) { .yomi-fuda.deal { animation: none; } }
-@media (min-width: 600px) { .yomi-fuda .yomi-kami, .yomi-fuda .yomi-shimo { font-size: 1.7rem; } }
 
 /* 共通の皮のページ（index・guide）の読み物の値（K192 段 3 の 3）。本文の行は 1 行 40 字まで（max-width: 40em）。1 行に 1 つのリンク（案内のカード・小さな案内の行・脚）は押せる高さを 44px に。文中のリンクは対象外（WCAG 2.5.8）で、p・li 全体に当てると文が途中で折れる */
 :where(html:not([data-skin="base"])) :where(.content :where(p, li, dt, dd), .app-header > p) { max-width: 40em; }

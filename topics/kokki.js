@@ -1,9 +1,9 @@
 // ===========================
 // 題材: 国旗クイズ（196 か国。ROADMAP K88）
-// 国名・地域: 世界の首都クイズ（topics/shuto.js）の 191 か国と同じ外務省の表記・地域をそのまま使う（ここで書き直さない）。
-//   それに、外務省「国・地域」の一覧にあって首都クイズでは出さない 4 か国（イスラエル国・シンガポール共和国・バチカン市国・モナコ公国。
-//   首都の欄の扱いで外した国で、旗には問題が無い）と、日本を足した。国名の表記は topics/shuto.js の先頭の説明と同じ外務省の一覧（2026-09-16 の保存）。
-//   「その他の地域」（北朝鮮・台湾・パレスチナ・香港・マカオ）は首都クイズと同じく出さない。
+// 国名・地域: countries.js の 191 か国と同じ外務省の表記・地域をそのまま使う（ここで書き直さない）。
+//   それに、外務省「国・地域」の一覧にあって countries.js に入れていない 4 か国（イスラエル国・シンガポール共和国・バチカン市国・モナコ公国。
+//   首都の欄の扱いで外した国で、旗には問題が無い）と、日本を足した。国名の表記は countries.js の先頭の説明と同じ外務省の一覧（2026-09-16 の保存）。
+//   「その他の地域」（北朝鮮・台湾・パレスチナ・香港・マカオ）は countries.js と同じく出さない。
 // 旗の絵: lipis/flag-icons 7.5.0（MIT License。flags/LICENSE・flags/VERSION）の flags/4x3/<ISO 3166-1 の 2 文字>.svg。
 //   外務省の URL の名前 → ISO の 2 文字は、flag-icons の country.json の英語名と 1 つずつ突き合わせて決めた（下の CODE。テストで 196 件・重なりなし・ファイルがあることを確かめる）
 // レベル（運営者が決めた規則。どれも「覚えやすさ」の調査ではない）:
@@ -16,7 +16,7 @@
 (function (root) {
   'use strict';
 
-  var shuto = (typeof module !== 'undefined' && module.exports) ? require('./shuto.js') : root.QuizTopics.shuto;
+  var countries = (typeof module !== 'undefined' && module.exports) ? require('../countries.js') : root.Countries;
 
   // 外務省の URL の名前 → ISO 3166-1 alpha-2（flag-icons のファイル名）
   var CODE = {
@@ -43,7 +43,7 @@
     israel: 'il', singapore: 'sg', vatican: 'va', monaco: 'mc', japan: 'jp',
   };
 
-  // 首都クイズに無い 5 か国: [外務省の URL の名前（日本は japan）, 国名, 地域, 外務省の五十音の並びで直前にくる国]
+  // countries.js に無い 5 か国: [外務省の URL の名前（日本は japan）, 国名, 地域, 外務省の五十音の並びで直前にくる国]
   var EXTRA = [
     ['israel', 'イスラエル国', 'mideast', 'yemen'],
     ['singapore', 'シンガポール共和国', 'asia', 'syria'],
@@ -86,11 +86,11 @@
   var SIM_OF = {};
   SIMILAR.forEach(function (g, k) { g[1].forEach(function (id) { SIM_OF[id] = k; }); });
 
-  var REGION_NAME = shuto.regions;
+  var REGION_NAME = countries.regions;
   var REGION_ORDER = ['asia', 'mideast', 'europe', 'africa', 'namerica', 'latin', 'oceania'];
 
-  // 並び: 首都クイズと同じ外務省の五十音の順に、5 か国を差し込む
-  var list = shuto.items.map(function (it) { return { id: it.id, country: it.country, region: it.region }; });
+  // 並び: countries.js と同じ外務省の五十音の順に、5 か国を差し込む
+  var list = countries.items.map(function (it) { return { id: it.id, country: it.country, region: it.region }; });
   EXTRA.forEach(function (x) {
     var at = list.findIndex(function (it) { return it.id === x[3]; });
     list.splice(at + 1, 0, { id: x[0], country: x[1], region: x[2] });
@@ -116,8 +116,8 @@
       hub: '旗→国、国→旗。小学生〜激ムズの4段階',
       icon: '🚩',
       order: 4.5,
-      deps: ['topics/shuto.js'],
-      note: '国名は外務省「国・地域」の表記です（世界の首都クイズと同じ191か国に、イスラエル・シンガポール・バチカン・モナコと日本を足しました）。旗の絵は flag-icons（MIT License）です。レベルの分け方は運営者が決めたもので、「似ている旗」の組も運営者の判断です。',
+      deps: ['countries.js'],
+      note: '国名は外務省「国・地域」の表記です（196か国）。旗の絵は flag-icons（MIT License）です。レベルの分け方は運営者が決めたもので、「似ている旗」の組も運営者の判断です。',
       about: '国旗クイズは、旗を見て国を、国名から旗を 4 択で答える道具です。196 か国を、小学生向けから激ムズまでのレベルで出せます。国名は外務省「国・地域」の表記、旗の絵は flag-icons（MIT License）です。似ている旗の組とレベル分けは運営者が決めました。', // そのページだけの説明 100〜150 字（yorozu-plans QUEUE Q-017。AdSense の再審査）
     },
     unit: 'か国',

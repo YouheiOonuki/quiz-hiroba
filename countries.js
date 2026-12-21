@@ -1,5 +1,5 @@
 // ===========================
-// 題材: 世界の首都クイズ（191 か国）
+// 国名・首都・地域の表（191 か国）。国旗クイズ（topics/kokki.js）の国名・地域と、公開データ data/shuto.json（tools/build-data.mjs）・首都の一言（tools/build-ooh-shuto.mjs）の元
 // 国名・首都・地域: 外務省「国・地域」の国名の一覧（https://www.mofa.go.jp/mofaj/area/index.html）と、各国の「基礎データ」のページ（…/area/<国>/data.html）の「首都」の欄。
 //   この環境から外務省のサイトは 403（Access Denied）で開けなかったので、インターネットアーカイブ（web.archive.org）に保存された外務省のページを読んだ。
 //   国名の一覧は 2026-09-16 の保存。基礎データは国ごとに 2024〜2026 年の保存で、行の最後の日付（YYYYMMDD）がその保存日。
@@ -8,19 +8,20 @@
 //   地域は外務省の分け方（中央アジアの国は「欧州」に入っている）。
 // 注（note）は、基礎データの首都の欄に書かれた注（「政治機能所在地はハーグ」など）を短くしたもの。
 // multi = 1 は、英語版ウィキペディア「List of national capitals」（2026-09-25 に確認）で、ほかの都市も首都の役割を持つ・事実上の首都が別にある・
-//   公式の首都が無いなど、資料によって扱いが分かれるとされている国。外務省の首都を正解にし、答えのあとに「資料によって扱いが分かれる」と出す。
-// 出題しないもの（外務省の一覧にはあるが、ここでは入れていない）:
-//   - イスラエル国: 外務省の基礎データは首都を「エルサレム」とし、注で「日本を含め国際社会の大多数には認められていない」と書いているため、出題しない
-//   - シンガポール共和国: 外務省の基礎データに「首都」の項目が無いため、出題しない
-//   - バチカン市国: 外務省の基礎データに「首都」の項目が無いため、出題しない
-//   - モナコ公国: 外務省の基礎データに「首都」の項目が無いため、出題しない
-//   - 北朝鮮: 外務省の一覧で「その他の地域」のため、出題しない
-//   - 台湾: 外務省の一覧で「その他の地域」のため、出題しない
-//   - パレスチナ: 外務省の一覧で「その他の地域」のため、出題しない（基礎データは「パレスチナ自治政府所在地 ラマッラ」）
-//   - 香港: 外務省の一覧で「その他の地域」のため、出題しない
-//   - マカオ: 外務省の一覧で「その他の地域」のため、出題しない
+//   公式の首都が無いなど、資料によって扱いが分かれるとされている国。
+// 入れていないもの（外務省の一覧にはあるもの）:
+//   - イスラエル国: 外務省の基礎データは首都を「エルサレム」とし、注で「日本を含め国際社会の大多数には認められていない」と書いているため、入れない
+//   - シンガポール共和国: 外務省の基礎データに「首都」の項目が無いため、入れない
+//   - バチカン市国: 外務省の基礎データに「首都」の項目が無いため、入れない
+//   - モナコ公国: 外務省の基礎データに「首都」の項目が無いため、入れない
+//   - 北朝鮮: 外務省の一覧で「その他の地域」のため、入れない
+//   - 台湾: 外務省の一覧で「その他の地域」のため、入れない
+//   - パレスチナ: 外務省の一覧で「その他の地域」のため、入れない（基礎データは「パレスチナ自治政府所在地 ラマッラ」）
+//   - 香港: 外務省の一覧で「その他の地域」のため、入れない
+//   - マカオ: 外務省の一覧で「その他の地域」のため、入れない
 //   - 日本は外務省の「国・地域」の一覧に無いので入れていない
 // 行: [外務省の URL の名前, 国名（外務省の表記）, 首都, 地域, 注, multi, 基礎データの保存日]
+// ブラウザでは window.Countries、Node（テスト・tools）では module.exports で使う
 // ===========================
 (function (root) {
   'use strict';
@@ -219,94 +220,14 @@
     ["russia", "ロシア連邦", "モスクワ", "europe", "", 0, "20240914"]
   ];
 
-  var REGIONS = [
-    { v: 'asia', label: 'アジア' },
-    { v: 'mideast', label: '中東' },
-    { v: 'europe', label: '欧州' },
-    { v: 'africa', label: 'アフリカ' },
-    { v: 'america', label: '南北アメリカ', test: function (it) { return it.region === 'namerica' || it.region === 'latin'; } },
-    { v: 'oceania', label: '大洋州' },
-  ];
   var REGION_NAME = { asia: 'アジア', mideast: '中東', europe: '欧州', africa: 'アフリカ', namerica: '北米', latin: '中南米', oceania: '大洋州' };
-  var REGION_ORDER = ['asia', 'mideast', 'europe', 'africa', 'namerica', 'latin', 'oceania'];
 
-  var items = ROWS.map(function (r, i) {
-    return { id: r[0], country: r[1], capital: r[2], region: r[3], note: r[4], multi: r[5] === 1, snap: r[6], i: i };
+  var items = ROWS.map(function (r) {
+    return { id: r[0], country: r[1], capital: r[2], region: r[3], note: r[4], multi: r[5] === 1, snap: r[6] };
   });
-  // 4 択の「近い」選択肢は同じ地域から出るように、地域ごとにまとめた並び
-  var ORD = {};
-  items.slice().sort(function (a, b) { return (REGION_ORDER.indexOf(a.region) - REGION_ORDER.indexOf(b.region)) || (a.i - b.i); })
-    .forEach(function (it, k) { ORD[it.id] = k; });
 
-  // 漢字の首都のよみ（入力でひらがな・カタカナでも正解にする）。コトバンク（デジタル大辞泉「北京」）で確認
-  var YOMI = { '北京': 'ぺきん' };
-  // 入力の答え: 外務省の表記。末尾の「市」、中黒「・」とピリオドは無くても正解
-  function capitals(it) {
-    var a = [it.capital];
-    if (YOMI[it.capital]) a.push(YOMI[it.capital]);
-    var b = it.capital.replace(/市$/, '');
-    if (b !== it.capital && b) a.push(b);
-    a.slice().forEach(function (x) { var y = x.replace(/[・.．]/g, ''); if (y !== x) a.push(y); });
-    return a;
-  }
+  var api = { items: items, regions: REGION_NAME };
 
-  var topic = {
-    id: 'shuto',
-    page: {
-      title: '世界の首都クイズ 191か国｜4択・入力・地域別・印刷',
-      h1: '世界の首都クイズ（191か国）',
-      description: '世界の首都クイズ。外務省の国名と首都の表記で191か国。国→首都、首都→国を4択と入力（一問一答）で。アジア・欧州・アフリカなど地域別、一覧で覚える・問題と答えを印刷もできる。',
-      hub: '外務省の表記。国→首都、首都→国。地域別にも',
-      icon: '🌏',
-      order: 4,
-      deps: ['ooh.js', 'ooh-shuto.js'],   // 答えのあとの「おお」の一言（K122。Wikidata の写しから機械で作った首都の事実）
-      note: '国名と首都は外務省の「国・地域」と各国の基礎データの表記です。首都の扱いが資料によって分かれる国は、答えのあとにそう出します。イスラエル・「その他の地域」（台湾・パレスチナ・香港・マカオ・北朝鮮）と、基礎データに首都の欄が無いシンガポール・バチカン・モナコは出題しません。',
-      about: '世界の首都クイズは、191 か国の首都を、国名から 4 択か入力で答える道具です。地域別にも出せます。国名と首都は外務省の「国・地域」と各国の基礎データの表記で、首都の扱いが資料で分かれる国は、答えのあとにそう出します。一覧と印刷もできます。', // そのページだけの説明 100〜150 字（yorozu-plans QUEUE Q-017。AdSense の再審査）
-    },
-    unit: 'か国',
-    order: function (it) { return ORD[it.id]; },
-    label: function (it) { return it.country + '（' + it.capital + '）'; },
-    items: items,
-    kinds: [
-      {
-        key: 'cap', label: '国 → 首都', inputHint: '首都の名前をカタカナかひらがなで',
-        prompt: function (it) { return it.country + 'の首都は？'; },
-        answer: function (it) { return it.capital; },
-        accept: capitals,
-        choice: function (it) { return it.capital; },
-      },
-      {
-        key: 'country', label: '首都 → 国', typing: false,
-        prompt: function (it) { return '首都が「' + it.capital + '」の国は？'; },
-        answer: function (it) { return it.country; },
-        accept: function (it) { return [it.country]; },
-        choice: function (it) { return it.country; },
-      },
-    ],
-    filters: [
-      {
-        key: 'region', label: '地域（外務省の分け方）', def: 'all',
-        options: [{ v: 'all', label: 'すべて', test: function () { return true; } }].concat(REGIONS.map(function (r) {
-          return { v: r.v, label: r.label, test: r.test || function (it) { return it.region === r.v; } };
-        })),
-      },
-    ],
-    columns: [
-      { label: '国名', get: function (it) { return it.country; } },
-      { label: '首都', get: function (it) { return it.capital; }, hide: true },
-      { label: '地域', get: function (it) { return REGION_NAME[it.region]; } },
-    ],
-    explain: function (it) {
-      var s = it.country + 'の首都は' + it.capital + '（' + REGION_NAME[it.region] + '）。';
-      if (it.note) s += it.note + '。';
-      if (it.multi) s += 'ほかの都市も首都の役割を持つなど、資料によって扱いが分かれる国です。';
-      return s;
-    },
-    link: function (it) { return { href: 'https://www.mofa.go.jp/mofaj/area/' + it.id + '/data.html', label: '外務省「' + it.country + '基礎データ」' }; },
-    regions: REGION_NAME,
-    sourceKey: 'shuto',
-  };
-
-  if (typeof module !== 'undefined' && module.exports) module.exports = topic;
-  else { root.QuizTopics = root.QuizTopics || {}; root.QuizTopics[topic.id] = topic; }
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.Countries = api;
 })(this);

@@ -9,8 +9,8 @@
 //   print/index.html の TOPICS の間   印刷物のクレジットの着地ページの一覧
 //   sitemap.xml                  入口・使い方・各題材
 //   sw.js の PRECACHE の間        オフライン用に最初に取っておくファイル
-// 題材のほかに、手で書いたページ（EXTRA_PAGES。百人一首の読み上げ /hyakunin/、早押しボタン /hayaoshi/、毎日 1 問 /mainichi/）も入口の一覧・sitemap・sw.js に入れる。
-// 題材が別のデータファイルを使うときは page.deps に並べる（例: 決まり字クイズの hyakunin-data.js、元素の「おお」の一言の ooh.js・ooh-genso.js、国旗クイズの topics/shuto.js）。題材のページ・入口・sw.js が読み込む
+// 題材のほかに、手で書いたページ（EXTRA_PAGES。早押しボタン /hayaoshi/）も入口の一覧・sitemap・sw.js に入れる。
+// 題材が別のデータファイルを使うときは page.deps に並べる（例: 元素の「おお」の一言の ooh.js・ooh-genso.js、国旗クイズの countries.js）。題材のページ・入口・sw.js が読み込む
 // 旗の絵（flags/4x3/*.svg）は sw.js の最初に取っておくファイルに入れない（問題に出たときに読む。読んだものはネットワーク優先のキャッシュに入る）
 // 題材の page に related（使い方の下に出す関連ページのリンク 1 本。{ href, label }。例: 元素記号クイズ → ほしぞらさんぽのギリシャ神話「名前の由来」）・big（大きな字）・noAds（広告なしの定型文。D118）・cards（回想法カードの印刷）・guide（題材だけの使い方ページ。sitemap と sw.js にも入る）を書ける（例: 昭和クイズ）
 // 題材を足すとき: topics/<題材>.js を書いて、これを実行するだけ（README「題材を足す」）
@@ -28,12 +28,8 @@ const BASE = 'https://yorozu-craft.com/quiz-hiroba/';
 
 // 手で書いたページ（題材ではないもの）。入口のカード・sitemap・sw.js の最初に取っておくファイルに入る
 const EXTRA_PAGES = [
-  { path: 'hyakunin/', icon: '🎴', h1: '百人一首 読み上げ', hub: '100首を端末の声で。ランダム・番号順・序歌・間隔・残り枚数', order: 2.5,
-    files: ['hyakunin-data.js', 'yomiage.js', 'yomiage-ui.js', 'hyakunin/guide.html'] },
   { path: 'hayaoshi/', icon: '🔔', h1: '早押しボタン（クイズ大会セット）', hub: '1台を2〜4人で。正解・不正解の音、ドラムロール、得点。問題も出せる', order: 6,
     files: ['hayaoshi.js', 'hayaoshi-ui.js', 'hayaoshi/guide.html'] },
-  { path: 'mainichi/', icon: '📅', h1: '毎日 1 問', hub: '日付で決まる 1 日 1 問。元素・年号・首都・百人一首が日替わり', order: 0.5,
-    files: ['mainichi-calc.js', 'mainichi/mainichi.js', 'mainichi/guide.html'] },
 ];
 
 export function loadTopics() {
@@ -89,8 +85,7 @@ export function build() {
   ].sort((a, b) => a.order - b.order);
   const cards = entries.map((e) => e.html).join('\n');
   hub = hub.replace(/(<!-- TOPICS-BEGIN -->\n)[\s\S]*?(\s*<!-- TOPICS-END -->)/, `$1    <ul class="topics">\n${cards}\n    </ul>$2`);
-  // 題材のファイル（topics/*.js）を deps に書いたもの（国旗クイズの topics/shuto.js）は、入口では題材として order の順に読むので deps から外す
-  const deps = [...new Set(topics.flatMap((t) => t.page.deps || []))].filter((d) => !d.startsWith('topics/'));
+  const deps = [...new Set(topics.flatMap((t) => t.page.deps || []))];
   const scripts = [...deps.map((d) => `  <script src="./${d}"></script>`), ...topics.map((t) => `  <script src="./topics/${t.id}.js"></script>`)].join('\n');
   hub = hub.replace(/(<!-- TOPIC-SCRIPTS-BEGIN -->\n)[\s\S]*?([ \t]*<!-- TOPIC-SCRIPTS-END -->)/, `$1${scripts}\n$2`);
   out['index.html'] = hub;
@@ -108,7 +103,7 @@ export function build() {
 
   let sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const pre = ['./', './index.html', './guide.html', './style.css', './constants.js', './calc.js', './quiz.js', './hub.js', './reset-storage.js', './share-card.js',
-    ...[...new Set(topics.flatMap((t) => t.page.deps || []))].filter((d) => !d.startsWith('topics/')).map((d) => `./${d}`),
+    ...deps.map((d) => `./${d}`),
     ...topics.flatMap((t) => [`./${t.id}/`, `./topics/${t.id}.js`, ...(t.page.guide ? [`./${t.page.guide}`] : [])]),
     ...EXTRA_PAGES.flatMap((x) => [`./${x.path}`, ...x.files.filter((f) => !topics.some((t) => (t.page.deps || []).includes(f))).map((f) => `./${f}`)]),
     './manifest.webmanifest', './favicon.svg', './apple-touch-icon.png'];

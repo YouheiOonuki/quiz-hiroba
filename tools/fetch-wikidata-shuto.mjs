@@ -74,7 +74,7 @@ function slimClaim(c) {
 }
 
 async function main() {
-  const shuto = require(path.join(ROOT, 'topics/shuto.js'));
+  const shuto = require(path.join(ROOT, 'countries.js'));
   const kokki = require(path.join(ROOT, 'topics/kokki.js'));
   const codeOf = Object.fromEntries(kokki.items.map((it) => [it.id, it.code]));
   const iso = Object.fromEntries(shuto.items.map((it) => [it.id, codeOf[it.id].toUpperCase()]));

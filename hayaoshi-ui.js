@@ -38,7 +38,7 @@
   if (saved.game && saved.game.n === settings.n && saved.game.q > 1) game.q = Math.floor(saved.game.q);
 
   // --- 問題（読み上げ役に出す）。題材の最初の向きで、絞り込みは既定、全部の問題を種で並べる ---
-  var TOPIC_ORDER = ['showa', 'nengo', 'genso', 'shuto', 'kimariji'];
+  var TOPIC_ORDER = ['showa', 'nengo', 'genso'];
   function topicList() { return TOPIC_ORDER.filter(function (id) { return TOPICS[id]; }).map(function (id) { return TOPICS[id]; }); }
   function questions() {
     var t = TOPICS[settings.topic];

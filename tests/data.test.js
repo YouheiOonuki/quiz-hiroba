@@ -7,8 +7,7 @@ const { execFileSync } = require('node:child_process');
 const CONSTANTS = require('../constants.js');
 const genso = require('../topics/genso.js');
 const nengo = require('../topics/nengo.js');
-const kimariji = require('../topics/kimariji.js');
-const shuto = require('../topics/shuto.js');
+const countries = require('../countries.js');
 const ROOT = path.join(__dirname, '..');
 
 test('元素: 1〜118 番がそろい、記号と名前が重ならない', () => {
@@ -72,7 +71,7 @@ test('年号: 語呂合わせを載せていない（「語呂」「覚え方」
 });
 
 test('題材: どの題材も必要な部品を持つ', () => {
-  for (const t of [genso, nengo, kimariji, shuto, require('../topics/showa.js')]) {
+  for (const t of [genso, nengo, require('../topics/showa.js')]) {
     for (const k of ['id', 'page', 'order', 'label', 'items', 'kinds', 'filters', 'columns', 'explain', 'link', 'sourceKey', 'unit']) assert.ok(t[k] != null, t.id + ' の ' + k);
     for (const k of ['title', 'h1', 'description', 'hub', 'icon', 'order']) assert.ok(t.page[k] != null, t.id + ' の page.' + k);
     assert.ok(CONSTANTS[t.sourceKey], t.id + ' の出典');
@@ -96,22 +95,22 @@ test('ページ: 題材のページ・入口・sitemap・sw.js が topics/*.js �
 test('sw.js: キャッシュ名は quiz-hiroba- で始まる', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   assert.match(sw, /const CACHE_PREFIX = 'quiz-hiroba-';/);
-  assert.match(sw, /\$\{CACHE_PREFIX\}v7/);
+  assert.match(sw, /\$\{CACHE_PREFIX\}v8/);
 });
 
-test('首都: 191 か国、国名と首都は重ならず、外務省の表記（括弧・数字を含まない）', () => {
-  assert.equal(shuto.items.length, 191);
-  assert.equal(new Set(shuto.items.map((it) => it.country)).size, 191);
-  assert.equal(new Set(shuto.items.map((it) => it.capital)).size, 191, '首都→国の答えが 1 つに決まる');
-  for (const it of shuto.items) {
+test('国名・首都の表（countries.js）: 191 か国、国名と首都は重ならず、外務省の表記（括弧・数字を含まない）', () => {
+  assert.equal(countries.items.length, 191);
+  assert.equal(new Set(countries.items.map((it) => it.country)).size, 191);
+  assert.equal(new Set(countries.items.map((it) => it.capital)).size, 191);
+  for (const it of countries.items) {
     assert.ok(it.capital && !/[（()）0-9０-９]/.test(it.capital), it.country + ' の首都 ' + it.capital);
     assert.match(it.snap, /^20(24|25|26)\d{4}$/, it.country + ' の保存日');
-    assert.ok(shuto.regions[it.region], it.country + ' の地域');
+    assert.ok(countries.regions[it.region], it.country + ' の地域');
   }
 });
 
-test('首都: 見本（外務省の基礎データの表記）と、出題しない国・地域', () => {
-  const cap = (id) => shuto.items.find((it) => it.id === id).capital;
+test('国名・首都の表: 見本（外務省の基礎データの表記）と、入れない国・地域', () => {
+  const cap = (id) => countries.items.find((it) => it.id === id).capital;
   assert.equal(cap('usa'), 'ワシントンD.C.');
   assert.equal(cap('uk'), 'ロンドン');
   assert.equal(cap('ukraine'), 'キーウ');
@@ -123,13 +122,13 @@ test('首都: 見本（外務省の基礎データの表記）と、出題しな
   assert.equal(cap('china'), '北京');
   assert.equal(cap('eq_guinea'), 'シウダ・デ・ラ・パス'); // 2026 年 1 月に移転が宣言された（外務省 令和8年3月6日更新）
   for (const id of ['israel', 'singapore', 'vatican', 'monaco', 'n_korea', 'taiwan', 'plo', 'hongkong', 'macao']) {
-    assert.ok(!shuto.items.some((it) => it.id === id), id + ' は出題しない');
+    assert.ok(!countries.items.some((it) => it.id === id), id + ' は入れない');
   }
-  const multi = shuto.items.filter((it) => it.multi).map((it) => it.id).sort();
+  const multi = countries.items.filter((it) => it.multi).map((it) => it.id).sort();
   assert.equal(multi.length, 18);
   assert.ok(multi.includes('s_africa') && multi.includes('netherlands') && multi.includes('bolivia'));
-  assert.match(shuto.explain(shuto.items.find((it) => it.id === 'netherlands')), /ハーグ/);
-  assert.match(shuto.explain(shuto.items.find((it) => it.id === 'eq_guinea')), /マラボ/);
+  assert.match(countries.items.find((it) => it.id === 'netherlands').note, /ハーグ/);
+  assert.match(countries.items.find((it) => it.id === 'eq_guinea').note, /マラボ/);
 });
 
 const showa = require('../topics/showa.js');
@@ -208,7 +207,7 @@ test('昭和クイズ: 高齢者向け（D118）のページは広告のスク�
 });
 
 test('ほかの題材のページは今までどおり（広告なしの定型文も大きな字も付かない）', () => {
-  for (const id of ['genso', 'nengo', 'kimariji', 'shuto']) {
+  for (const id of ['genso', 'nengo']) {
     const html = fs.readFileSync(path.join(ROOT, id, 'index.html'), 'utf8');
     assert.ok(!/class="noads"/.test(html), id);
     assert.match(html, new RegExp('<body data-topic="' + id + '">'));
@@ -224,16 +223,6 @@ test('早押しボタンのページ: AdSense は meta だけ、使い方ペー�
   assert.match(guide, /adsbygoogle\.js/);
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   for (const f of ['./hayaoshi/', './hayaoshi.js', './hayaoshi-ui.js', './showa/', './topics/showa.js', './showa/guide.html']) assert.ok(sw.includes(`'${f}'`), f);
-});
-
-test('百人一首 読み上げの使い方: 介護向けの入口に載せる道具なので広告なし（D191）、先頭に定型文', () => {
-  const html = fs.readFileSync(path.join(ROOT, 'hyakunin/guide.html'), 'utf8');
-  assert.ok(!/adsbygoogle\.js/.test(html), 'AdSense のスクリプトが無い');
-  assert.equal((html.match(/name="google-adsense-account"/g) || []).length, 1, 'meta だけ');
-  assert.match(html, /<p class="noads">このページは広告なし・登録なし・入力は端末の外に出ません。<\/p>/);
-  for (const f of ['hyakunin/index.html', 'kimariji/index.html']) {
-    assert.ok(!/adsbygoogle\.js/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), f);
-  }
 });
 
 // 元素の分類（yorozu-plans Q-1073・D841）: PubChem の GroupBlock を ooh-genso.js に写したもの
@@ -287,17 +276,5 @@ test('小さい周期表: 今の元素のマスは 1 つだけ。読み上げは
   assert.deepEqual(fe.cells.find((c) => c.now), { row: 4, col: 8, k: 'metal', now: true });
   assert.equal(fe.label, '周期表の 4 周期 8 族');
   assert.equal(genso.miniTable(genso.items[56]).label, '周期表の 6 周期 ランタノイド');
-  for (const t of [nengo, kimariji, shuto]) assert.equal(t.miniTable, undefined, t.id);
-});
-
-// 型 A（yorozu-plans D885・Q-1101）: 百人一首の使い方の最初の段落は「読み上げ方」に答える文。道具へのリンクはその後ろ。description は 70〜120 字
-test('百人一首の使い方: 最初の段落は答えの文、リンクはその後ろ、description は 70〜120 字', () => {
-  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'hyakunin', 'guide.html'), 'utf8');
-  const main = html.slice(html.indexOf('<main'));
-  const first = main.match(/<p[^>]*>([\s\S]*?)<\/p>/)[1];
-  assert.ok(first.includes('「読み上げスタート」を押すと') && !first.includes('<a '), first);
-  assert.ok(main.indexOf(first) < main.indexOf('▶ 百人一首 読み上げへ'));
-  const desc = html.match(/<meta name="description" content="([^"]+)">/)[1];
-  assert.ok(desc.length >= 70 && desc.length <= 120, String(desc.length));
-  assert.strictEqual(html.match(/<meta property="og:description" content="([^"]+)">/)[1], desc);
+  assert.equal(nengo.miniTable, undefined, nengo.id);
 });
