@@ -54,6 +54,12 @@
 
   <main class="app-main" id="app">
 
+    <!-- 画面に出す問題（開いた 1 画面めに置く。全画面では出さない） -->
+    <div id="topic-row" class="topic-row" role="radiogroup" aria-labelledby="topic-label">
+      <span class="opt-label" id="topic-label">画面に出す問題</span>
+      <div class="seg" id="opt-topic"></div>
+    </div>
+
     <!-- 早押し（開いたときは準備の上に、「全画面でスタート」で全画面） -->
     <section id="scr-play" class="screen play-full" hidden aria-label="早押しボタン">
       <div id="zones" class="zones"></div>
@@ -91,10 +97,6 @@
       <details class="card opt" id="setup-box">
         <summary>準備: <span class="opt-state" id="setup-state"></span></summary>
         <div class="opt-row"><span class="opt-label">人数</span><div class="seg" id="opt-n"></div></div>
-        <div class="opt-row">
-          <label class="opt-label" for="opt-topic">問題</label>
-          <select id="opt-topic" class="voice-select"></select>
-        </div>
         <label class="weak-row"><input type="checkbox" id="opt-sound"> 効果音を鳴らす（押した音・正解・不正解・ドラムロール）</label>
       </details>
 
@@ -106,7 +108,7 @@
 
       <details class="card opt" id="reader-box">
         <summary>読み上げ役の画面（問題と答えの一覧・印刷）</summary>
-        <p class="small">「問題」でクイズを選ぶと、ボタンの画面に出る問題と同じ順番の一覧を、答えつきで出せます。読み上げ役が別のスマホで開くか、印刷して手に持ちます。</p>
+        <p class="small">「画面に出す問題」でクイズを選ぶと、ボタンの画面に出る問題と同じ順番の一覧を、答えつきで出せます。読み上げ役が別のスマホで開くか、印刷して手に持ちます。</p>
         <div class="btn-row"><button type="button" class="btn btn-sub" id="open-reader">一覧を出す</button></div>
       </details>
 

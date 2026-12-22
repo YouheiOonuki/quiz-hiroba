@@ -173,3 +173,15 @@ test('明るい設定の正解の席の地で、4 席とも点の字の比が 3 
     assert.ok(ratio(hex(t), mix(hex(c), 0.14, bg)) >= 3, `${t} / ふだんの席の地（${c}）`);
   }
 });
+
+test('画面に出す問題の選びは、ボタンの前（1 画面め）に 1 つだけ在り、選べる題材はどれもページが読んでいる', () => {
+  const root = require('node:path').join(__dirname, '..');
+  const read = (f) => require('node:fs').readFileSync(require('node:path').join(root, f), 'utf8');
+  const html = read('hayaoshi/index.html'), ui = read('hayaoshi-ui.js');
+  assert.equal(html.split('id="opt-topic"').length, 2);
+  assert.ok(html.indexOf('id="opt-topic"') < html.indexOf('id="scr-play"'));
+  assert.match(html, /role="radiogroup" aria-labelledby="topic-label"/);
+  const ids = [...ui.match(/TOPIC_CHOICES = \[(.*)\];/)[1].matchAll(/v: '([a-z]*)'/g)].map((m) => m[1]);
+  assert.deepEqual(ids, ['', 'showa', 'nengo', 'genso'], '先頭は「なし」（自分で問題を読む司会）');
+  for (const id of ids.slice(1)) assert.ok(html.includes(`<script src="../topics/${id}.js"></script>`), id);
+});

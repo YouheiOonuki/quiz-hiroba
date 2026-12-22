@@ -25,6 +25,7 @@
   function show(id) {
     var home = id === 'home';
     ['scr-menu', 'scr-play', 'scr-result', 'scr-reader'].forEach(function (s) { $(s).hidden = !(s === id || (home && (s === 'scr-menu' || s === 'scr-play'))); });
+    $('topic-row').hidden = !home;
     $('scr-play').classList.toggle('inline', home);
     document.body.classList.toggle('playing-full', id === 'scr-play');
     document.body.classList.toggle('print-reader', id === 'scr-reader');
@@ -33,13 +34,13 @@
 
   var saved = load() || {};
   var settings = H.normalizeSettings(saved.settings);
+  if (!TOPICS[settings.topic]) settings.topic = '';   // 保存した題材が今は無いとき
   var seed = saved.game && saved.game.seed >= 1 && saved.game.seed <= 999999 ? Math.floor(saved.game.seed) : Calc.newSeed();
   var game = H.newGame(settings.n, settings.penalty, saved.game && saved.game.n === settings.n ? saved.game.scores : null);
   if (saved.game && saved.game.n === settings.n && saved.game.q > 1) game.q = Math.floor(saved.game.q);
 
   // --- 問題（読み上げ役に出す）。題材の最初の向きで、絞り込みは既定、全部の問題を種で並べる ---
-  var TOPIC_ORDER = ['showa', 'nengo', 'genso'];
-  function topicList() { return TOPIC_ORDER.filter(function (id) { return TOPICS[id]; }).map(function (id) { return TOPICS[id]; }); }
+  var TOPIC_CHOICES = [{ v: '', label: 'なし' }, { v: 'showa', label: '昭和' }, { v: 'nengo', label: '年号' }, { v: 'genso', label: '元素' }];
   function questions() {
     var t = TOPICS[settings.topic];
     if (!t) return null;
@@ -159,11 +160,6 @@
     radio($('opt-n'), 'n', [2, 3, 4].map(function (n) { return { v: n, label: n + '人' }; }), settings.n, function (v) {
       settings.n = v; game = H.newGame(v, settings.penalty); save(); renderMenu();
     });
-    var sel = $('opt-topic');
-    sel.textContent = '';
-    var none = el('option', null, '読み上げ役が用意する（画面に問題を出さない）'); none.value = ''; sel.appendChild(none);
-    topicList().forEach(function (t) { var o = el('option', null, 'クイズ広場の「' + t.page.h1 + '」から出す'); o.value = t.id; sel.appendChild(o); });
-    sel.value = settings.topic;
     $('opt-sound').checked = settings.sound;
     $('opt-penalty').checked = settings.penalty === 1;
     var names = $('names');
@@ -176,8 +172,7 @@
       row.appendChild(lab); row.appendChild(inp); names.appendChild(row);
     }
     $('names-state').textContent = settings.names.slice(0, settings.n).join('・') + (settings.penalty ? '／お手つき −1点' : '');
-    var topic = TOPICS[settings.topic];
-    $('setup-state').textContent = settings.n + '人・' + (topic ? topic.page.h1 : '問題は読み上げ役') + (settings.sound ? '・効果音あり' : '');
+    $('setup-state').textContent = settings.n + '人' + (settings.sound ? '・効果音あり' : '');
     $('open-reader').disabled = !settings.topic;
     var played = game.scores.some(function (v) { return v !== 0; }) || game.q > 1;
     $('resume-box').hidden = !played;
@@ -186,11 +181,14 @@
     if (!document.body.classList.contains('playing-full')) { buildZones(); renderPlay(); renderDrum(); }
   }
   function goHome() { Snd.drumStop(false); keepAwake(false); renderMenu(); show('home'); }
-  $('opt-topic').addEventListener('change', function (e) { settings.topic = e.target.value; seed = Calc.newSeed(); game = H.newGame(settings.n, settings.penalty, game.scores); game.q = 1; save(); renderMenu(); });
+  // 選び直しても、矢印キーで続けて選べるように、丸は 1 回だけ作る（renderMenu では作り直さない）
+  radio($('opt-topic'), 'topic', TOPIC_CHOICES, settings.topic, function (v) {
+    settings.topic = v; seed = Calc.newSeed(); game = H.newGame(settings.n, settings.penalty, game.scores); revealed = 0; save(); renderMenu();
+  });
   $('opt-sound').addEventListener('change', function (e) { settings.sound = e.target.checked; save(); renderMenu(); });
   $('opt-penalty').addEventListener('change', function (e) { settings.penalty = e.target.checked ? 1 : 0; game.penalty = settings.penalty; save(); renderMenu(); });
   $('resume').addEventListener('click', startPlay);
-  $('resume-drop').addEventListener('click', function () { game = H.resetScores(game); seed = Calc.newSeed(); save(); renderMenu(); });
+  $('resume-drop').addEventListener('click', function () { game = H.resetScores(game); seed = Calc.newSeed(); revealed = 0; save(); renderMenu(); });
   $('start').addEventListener('click', startPlay);
 
   // --- 早押しの画面 ---
@@ -330,9 +328,10 @@
   // キーボード（PC）: 早押しと読み上げ役の操作
   document.addEventListener('keydown', function (e) {
     if ($('scr-play').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;   // 準備の名前を打っている間は押したことにしない
+    var onTopic = e.target.name === 'topic';   // 問題を選んだすぐ後（フォーカスは選んだ丸）でも、早押しのキーを受ける
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && !onTopic) return;   // 準備の名前を打っている間は押したことにしない
     // 全画面にしていないとき、準備・リンク・折りたたみにフォーカスがあれば、そのキーはそちらのもの（Enter でリンクや summary を開けるように）
-    if (!document.body.classList.contains('playing-full') && e.target !== document.body && !e.target.closest('#scr-play')) return;
+    if (!document.body.classList.contains('playing-full') && e.target !== document.body && !onTopic && !e.target.closest('#scr-play')) return;
     var p = H.keyToPlayer(e.key, game.n, e.repeat);
     if (p >= 0) { e.preventDefault(); onPress(p); return; }
     if (e.repeat) return;
@@ -355,7 +354,7 @@
     show('scr-result');
   }
   $('r-back').addEventListener('click', startPlay);
-  $('r-reset').addEventListener('click', function () { game = H.resetScores(game); seed = Calc.newSeed(); save(); startPlay(); });
+  $('r-reset').addEventListener('click', function () { game = H.resetScores(game); seed = Calc.newSeed(); revealed = 0; save(); startPlay(); });
   $('r-menu').addEventListener('click', goHome);
 
   // --- 読み上げ役の画面（問題と答えの一覧。ボタンの画面と同じ順番） ---
