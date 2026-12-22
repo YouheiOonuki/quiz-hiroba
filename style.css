@@ -403,9 +403,6 @@ details > summary:focus-visible { outline: 2px solid var(--accent); outline-offs
   body.print-mode .sheet + .sheet { break-before: page; page-break-before: always; }
 }
 
-/* 早押しボタンの題材の選び（/hayaoshi/） */
-.voice-select { width: 100%; min-height: 44px; font: inherit; padding: 0.3rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }
-
 /* 高齢者向けの題材（昭和クイズ。topics/*.js の page.big）: 字とボタンを大きく、選択肢は 1 列 */
 .noads { font-size: 0.9rem; color: var(--text); margin-top: 0.4rem; }
 body.big .app-main { font-size: 1.1rem; }
@@ -453,8 +450,11 @@ body.playing-full { overflow: hidden; overscroll-behavior: none; }
 }
 .play-full .zones { display: contents; }
 /* 開いたとき: 全画面にせず、準備の上に置く（SCREEN 1.4 の 1。押せばそのまま遊べる） */
-.play-full.inline { position: relative; inset: auto; z-index: auto; height: min(78vh, 40rem); padding: 0; margin-bottom: 1rem; }
-.play-full.inline .zone-inner::before { width: min(30vw, 14vh, 120px); }   /* 全画面より低いので丸を小さく（枠からはみ出さないように） */
+.play-full.inline { position: relative; inset: auto; z-index: auto; min-height: clamp(21rem, calc(100vh - 13.6rem), 40rem); min-height: clamp(21rem, calc(100svh - 13.6rem), 40rem); grid-template-rows: minmax(76px, 1fr) auto minmax(76px, 1fr); padding: 0; margin-bottom: 1rem; }   /* 13.6rem は見出しと「画面に出す問題」の分。ボタンの下の端までが 1 画面に入る */
+.topic-row { margin-bottom: 0.5rem; }
+.topic-row .seg { flex-wrap: nowrap; }
+.topic-row .seg-item { flex: 1 1 0; justify-content: center; padding: 0.3rem 0.4rem; white-space: nowrap; }
+.play-full.inline .zone-inner::before { width: min(30vw, 14vh, 120px, 44cqh); }   /* 全画面より低いので丸を小さく（枠からはみ出さないように） */
 .play-full.n2 { grid-template-areas: "z0 z0" "host host" "z1 z1"; }
 .play-full.n3 { grid-template-areas: "z0 z0" "host host" "z1 z2"; }
 .play-full.n4 { grid-template-areas: "z0 z1" "host host" "z2 z3"; }
@@ -464,19 +464,28 @@ body.playing-full { overflow: hidden; overscroll-behavior: none; }
   --c: #c0392b; position: relative; min-height: 0; border: 3px solid var(--c); border-radius: 18px; cursor: pointer;
   background: color-mix(in srgb, var(--c) 14%, var(--bg)); color: var(--text); font: inherit;
   touch-action: none; -webkit-tap-highlight-color: transparent; transition: opacity 0.1s, background 0.1s;
+  container-type: size;
 }
 /* 全画面でない画面ではゾーンの上でも縦にスクロールできる。指を流したら押したことにしない（hayaoshi-ui.js の SWIPE_PX） */
 body:not(.playing-full) .zone { touch-action: pan-y; }
 .zone.z0 { --c-text: #ad3327; } .zone.z1 { --c: #1f5fbf; } .zone.z2 { --c: #2e7d32; --c-text: #29702d; } .zone.z3 { --c: #b86e00; --c-text: #965800; }
 .zone-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; height: 100%; pointer-events: none; }
 .zone-inner::before {
-  content: ''; display: block; width: min(34vw, 20vh, 150px); aspect-ratio: 1; border-radius: 50%;
+  content: ''; display: block; width: min(34vw, 20vh, 150px, 44cqh); aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 45%, #fff), var(--c) 70%); box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 60%, #000);
 }
 .zone-name { font-weight: 700; font-size: 1.15rem; }
 /* 明るい設定の点の字は、枠の色のままだと地との比が 3 に届かない席があるので字だけ濃くする（--c-text。正解の席の地で 赤 2.75→3.24・緑 2.74→3.25・橙 2.26→3.23。Q-756・Q-810・D599）。青は枠の色のままで 3.08。暗い設定は下の規則が var(--c) から作る */
 .zone-score { font-size: 1.5rem; font-weight: 700; color: var(--c-text, var(--c)); }
 .zone-state { min-height: 1.4em; font-weight: 700; font-size: 1.2rem; }
+/* 問題が出て席が低くなったら、丸を左、名前・点・判定を右に並べて枠に入れる */
+@container (max-height: 215px) {
+  .zone-inner { display: grid; grid-template-columns: auto minmax(0, max-content); align-content: center; justify-content: center; column-gap: 0.7rem; row-gap: 0; text-align: left; line-height: 1.25; }
+  .zone-inner::before, .play-full.inline .zone-inner::before { grid-row: 1 / span 3; align-self: center; width: min(60cqh, 34cqw, 110px); }
+  .zone-name { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .zone-score { font-size: 1.25rem; }
+  .zone-state { font-size: 1rem; min-height: 1.25em; }
+}
 .zone:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .zone.win { background: var(--c); color: #fff; animation: zone-pop 0.5s ease-out; }
 .zone.win .zone-score { color: #fff; }
