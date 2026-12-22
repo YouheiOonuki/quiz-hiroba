@@ -81,6 +81,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 | `data/genso.json` / `data/shuto.json` / `tools/build-data.mjs` | 「おお」の一言（元素・首都）の公開データ（**CC0**。`data/README.md`）。画面と同じ `ooh.js` の `factsFor` から機械で書き出す。元のデータを直したら `node tools/build-data.mjs`（`tests/opendata.test.js` がずれを見張る。yorozu-plans ROADMAP 7.17 の K133） |
 | `flags/4x3/*.svg` / `flags/LICENSE` / `flags/VERSION` | 国旗の絵（lipis/flag-icons、MIT）。問題に出たとき・一覧で見えたときに読む（`sw.js` の最初に取っておくファイルには入れない） |
 | `tools/page-template.html` / `tools/build-pages.mjs` | 題材のページのひな形と、それを作るスクリプト |
+| `tools/measure-cards.mjs` | 回想法カードの紙と画面の下見を、いちばん長い選択肢の組み合わせで全問測る（字が枠を超えたら終了コード 1）。`topics/showa.js` の字かカードの見た目を変えたら回す |
 | `topics/*.js` | 題材のデータ |
 | `countries.js` | 外務省の国名・首都・地域の表（191 か国。国旗クイズと公開データ `data/shuto.json` が使う） |
 | `calc.js` | 出題エンジン（純粋関数）: 出題・4 択・答え合わせ・記録・共有リンク・バックアップ |

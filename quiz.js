@@ -647,8 +647,11 @@
         c.appendChild(front);
         c.appendChild(el('p', 'qc-fold', '山折り'));
         var back = el('div', 'qc-back');
-        back.appendChild(el('p', 'qc-a', '答え　' + mark[q.choices.indexOf(kind.choice(it))] + '　' + kind.answer(it)));
-        back.appendChild(el('p', 'qc-ex', TOPIC.explain(it)));
+        var a = el('p', 'qc-a', '答え　' + mark[q.choices.indexOf(kind.choice(it))] + '　' + kind.answer(it));
+        back.appendChild(a);
+        // 説明が問題と答えの繰り返しになる題材（it.cardNote）は、足りない分だけを答えの後ろに続ける
+        if (it.cardNote) a.appendChild(el('span', 'qc-note', '　' + it.cardNote));
+        else back.appendChild(el('p', 'qc-ex', TOPIC.explain(it)));
         if (TOPIC.talk) back.appendChild(el('p', 'qc-talk', '話のきっかけ: ' + TOPIC.talk(it)));
         c.appendChild(back);
         grid.appendChild(c);

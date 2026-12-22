@@ -423,16 +423,20 @@ body.big .small { font-size: 0.92rem; }
 
 /* 回想法カード（A4 に 6 枚。点線で後ろへ折ると答えがかくれる。答えは 180 度回して印刷） */
 .card-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 84mm; border-top: 1px dashed #999; border-left: 1px dashed #999; }
-.qcard { display: flex; flex-direction: column; border-right: 1px dashed #999; border-bottom: 1px dashed #999; padding: 3mm 4mm; overflow: hidden; break-inside: avoid; }
+.qcard { display: flex; flex-direction: column; border-right: 1px dashed #999; border-bottom: 1px dashed #999; padding: 2mm 3mm; overflow: hidden; break-inside: avoid; }
 .qc-front { flex: 1 1 55%; }
 .qc-head { font-size: 0.75rem; color: #555; }
 .qc-q { font-size: 1.05rem; font-weight: 700; line-height: 1.45; margin: 0.1rem 0 0.3rem; }
 .qc-cs { list-style: none; font-size: 1rem; line-height: 1.5; }
-.qc-fold { font-size: 0.65rem; color: #777; text-align: center; border-top: 1px dashed #777; margin: 1mm -4mm 1mm; padding-top: 0.5mm; }
-.qc-back { flex: 1 1 45%; transform: rotate(180deg); font-size: 0.8rem; line-height: 1.45; display: flex; flex-direction: column; justify-content: flex-end; }
-.qc-a { font-weight: 700; font-size: 0.95rem; }
+.qc-fold { font-size: 0.65rem; color: #777; text-align: center; border-top: 1px dashed #777; margin: 1mm -3mm 0.5mm; padding-top: 0.5mm; }
+.qc-back { flex: 1 1 45%; transform: rotate(180deg); font-size: 0.75rem; line-height: 1.35; display: flex; flex-direction: column; justify-content: flex-end; }
+.qc-a { font-weight: 700; font-size: 0.9rem; }
 .qc-ex, .qc-talk { color: #333; }
 .qc-ex { white-space: pre-line; }
+.qc-note { font-weight: 400; font-size: 0.75rem; }
+/* 画面の下見は紙より狭いので、札の高さは中身に合わせて伸ばす。狭い画面は 1 列 */
+@media screen { .card-grid { grid-auto-rows: minmax(84mm, auto); } }
+@media screen and (max-width: 560px) { .cards-sheet { padding: 1rem; } .card-grid { grid-template-columns: 1fr; } }
 @media print {
   body.print-mode .cards-sheet { padding: 0; }
 }
