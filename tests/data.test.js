@@ -147,6 +147,19 @@ test('昭和クイズ: 75 問（出来事 15・物の値段 10 品目×3 年・�
   assert.equal(showa.wareki(1926 + 63 - 1), '昭和63年（1988年）');
 });
 
+test('昭和クイズ: 出来事と歌の話のきっかけは 1 問ずつ別の 1 文。共通の問いは沖縄・小笠原の返還だけ', () => {
+  const COMMON = 'そのころ、どこで、どんな暮らしをしていましたか。';
+  const own = showa.items.filter((it) => it.cat !== 'nedan' && it.talk !== COMMON);
+  assert.deepEqual(showa.items.filter((it) => it.talk === COMMON).map((it) => it.id).sort(), ['e-ogasawara', 'e-okinawa']);
+  assert.equal(own.length, 43);
+  assert.equal(new Set(own.map((it) => it.talk)).size, 43, '同じ問いが 2 度出ない');
+  for (const it of own) {
+    assert.match(it.talk, /^[^。]+か。$/, it.id + ' は問いの 1 文');
+    assert.ok(it.talk.length <= 40, it.id + ' は 40 字まで');
+    assert.ok(!/何年|いつ|年に|[0-9]/.test(it.talk), it.id + ' は年を当てさせない');
+  }
+});
+
 test('昭和クイズ: 値段は総務省統計局の表の値（見本）', () => {
   const yen = (g, y) => showa.items.find((it) => it.id === 'p-' + g + '-' + y).yen;
   assert.equal(yen('hagaki', 1960), 5);
