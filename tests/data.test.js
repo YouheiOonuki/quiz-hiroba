@@ -160,6 +160,15 @@ test('昭和クイズ: 出来事と歌の話のきっかけは 1 問ずつ別の
   }
 });
 
+test('回想法カード: 歌の札は回だけを答えに続ける（年・題名・歌った人は札の問題と答えに在る）。ほかの札は説明の行を出す', () => {
+  for (const it of showa.items) {
+    if (it.cat !== 'record') { assert.equal(it.cardNote, undefined, it.id); continue; }
+    assert.equal(it.cardNote, '第' + (it.year - 1958) + '回');
+    for (const s of [it.title, it.singer]) assert.ok(it.a.includes(s), it.id);
+    assert.ok(it.q.includes(showa.wareki(it.year)), it.id);
+  }
+});
+
 test('昭和クイズ: 値段は総務省統計局の表の値（見本）', () => {
   const yen = (g, y) => showa.items.find((it) => it.id === 'p-' + g + '-' + y).yen;
   assert.equal(yen('hagaki', 1960), 5);
