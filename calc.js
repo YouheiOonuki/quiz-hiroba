@@ -235,9 +235,9 @@
   }
 
   /**
-   * 入口の「答えた問題の升目」（Q-382）。題材のデータの順に、問題 1 つが 1 升
+   * 入口の「答えた問題のマス」（Q-382）。題材のデータの順に、問題 1 つが 1 マス
    * 'ok' 直近が正解・'ng' 直近がまちがい・'none' まだ出ていない。題材のデータに無い id は数えない
-   * 記録が 1 つも無い題材・知らない題材は []（升目を出さない）
+   * 記録が 1 つも無い題材・知らない題材は []（マスを出さない）
    */
   function masu(records, topic) {
     if (!topic || !Array.isArray(topic.items)) return [];
@@ -286,7 +286,7 @@
   }
 
   // --- 共有リンク（#s=）: 同じ問題でちょうせん ---
-  // 中身: { t: 題材, k: 向き, m: 答え方, f: 絞り込み, n: 問題数, s: 種, p?: 送った人の正解数, d?: 結果が出た日時（UNIX 秒。K124 の結果カード） }
+  // 中身: { t: 題材, k: 向き, m: 答え方, f: 絞り込み, n: 問題数, s: 種, p?: シェアした人の正解数, d?: 結果が出た日時（UNIX 秒。K124 の結果カード） }
   // base64url の JSON。「#」以降なのでサーバーには届かない
   function b64urlEncode(str) {
     var b64 = typeof Buffer !== 'undefined' ? Buffer.from(str, 'utf8').toString('base64')
@@ -373,12 +373,12 @@
     if (o.version !== BACKUP_VERSION) {
       return { ok: false, error: typeof o.version === 'number' && o.version > BACKUP_VERSION
         ? '新しい版のツールで書き出したファイルのため読み込めません。ページを再読み込みしてから、もう一度お試しください。'
-        : 'ファイルの形式が正しくないため読み込めません。この道具の「ファイルに書き出す」で保存したファイルを選んでください。' };
+        : 'ファイルの形式が正しくないため読み込めません。このツールの「ファイルに書き出す」で保存したファイルを選んでください。' };
     }
     var data = o.data;
     var missing = !data || typeof data !== 'object' || Array.isArray(data) ||
       (requiredKeys || []).some(function (k) { return data[k] === undefined || data[k] === null; });
-    if (missing) return { ok: false, error: 'ファイルの中身が足りないため読み込めません。この道具の「ファイルに書き出す」で保存したファイルを選んでください。' };
+    if (missing) return { ok: false, error: 'ファイルの内容が不足しているため読み込めません。このツールの「ファイルに書き出す」で保存したファイルを選んでください。' };
     return { ok: true, data: data };
   }
 

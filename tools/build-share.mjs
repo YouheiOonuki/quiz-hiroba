@@ -17,7 +17,7 @@ export function pages() {
   return loadTopics().map((t) => ({
     file: `${t.id}/s/index.html`, image: `${t.id}/s/og.png`,
     stub: marked(stubHtml({
-      title: `${t.page.h1}に挑戦｜クイズ広場`, desc: `${t.page.h1}の同じ問題でちょうせん。送った人の正解数と比べられます。`,
+      title: `${t.page.h1}に挑戦｜クイズ広場`, desc: `${t.page.h1}の同じ問題でちょうせん。シェアした人の正解数と比べられます。`,
       url: `${SITE}${t.id}/s/`, image: `${SITE}${t.id}/s/og.png`, back: '../', canonical: `${SITE}${t.id}/`, open: `${t.page.h1}を開く`,
     })),
     og: ogHtml({ kicker: 'クイズ広場', big: t.page.h1, small: '同じ問題でちょうせん', url: `yorozu-craft.com/quiz-hiroba/${t.id}/`,

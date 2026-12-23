@@ -100,13 +100,13 @@
 
     <!-- 出し方（出題中は問題の下に折りたたみで出る） -->
     <section id="scr-menu" class="screen" aria-labelledby="h-menu">
-      <h2 id="h-menu" class="visually-hidden">出し方をえらぶ</h2>
+      <h2 id="h-menu" class="visually-hidden">出題の設定</h2>
 
       <div id="challenge" class="card challenge" hidden>
         <p><strong>ちょうせんが届きました</strong></p>
         <p id="challenge-text" class="small"></p>
         <div id="challenge-card"></div>
-        <p><button type="button" class="btn btn-big" id="challenge-start">同じ問題でちょうせん</button></p>
+        <p><button type="button" class="btn btn-big" id="challenge-start">同じ問題を始める</button></p>
       </div>
 
       <details class="card opt" id="opt-box">
@@ -136,7 +136,7 @@
         <ul id="weak-list" class="weak-list"></ul>
         <p id="weak-empty" class="small">まだありません。</p>
         <p class="small">記録はこの端末のブラウザ（localStorage、キー <code>quiz-hiroba_records</code>）にだけ保存され、外部には送信されません。書き出し・読み込みは<a href="../#file-box">クイズ広場のトップ</a>から。</p>
-        <div class="btn-row"><button type="button" class="btn btn-sub" id="rec-reset">この題材の記録を消す</button> <button type="button" class="btn btn-sub" data-reset-storage="quiz-hiroba_records quiz-hiroba_settings" data-reset-confirm="クイズ広場のすべての題材の記録（にがて・自己ベスト）と出し方の設定を、この端末から消して初期状態に戻します。消した内容は元に戻せません。よろしいですか？">保存した内容をすべて消す（初期状態に戻す）</button></div>
+        <div class="btn-row"><button type="button" class="btn btn-sub" id="rec-reset">このクイズの記録を削除</button> <button type="button" class="btn btn-sub" data-reset-storage="quiz-hiroba_records quiz-hiroba_settings" data-reset-confirm="クイズ広場のすべてのクイズの記録（にがて・自己ベスト）と出し方の設定を、この端末から削除して初期状態に戻します。削除したデータは元に戻せません。よろしいですか？">保存したデータをすべて削除（初期状態に戻す）</button></div>
       </details>
 
       <details class="card opt" id="src-box">

@@ -160,8 +160,8 @@
     var box = $('challenge');
     box.hidden = !challenge;
     if (challenge) {
-      $('challenge-text').textContent = describe(challenge) + (challenge.score != null ? '。送った人は ' + challenge.score + '問 正解' : '');
-      // 送った人の結果を 1 枚のカードで（正解数があるときだけ。K124）
+      $('challenge-text').textContent = describe(challenge) + (challenge.score != null ? '。シェアした人は ' + challenge.score + '問 正解' : '');
+      // シェアした人の結果を 1 枚のカードで（正解数があるときだけ。K124）
       var host = $('challenge-card');
       if (challenge.score != null && !host.querySelector('.share-card')) {
         var total = challenge.count || Calc.pool(TOPIC, challenge.filters).length;
@@ -198,7 +198,7 @@
     $('weak-empty').hidden = weak.length > 0;
   }
   $('rec-reset').addEventListener('click', function () {
-    if (!window.confirm('この題材の記録（にがて・自己ベスト）をすべて消しますか？ 元に戻せません。')) return;
+    if (!window.confirm('このクイズの記録（にがて・自己ベスト）をすべて削除しますか？ 元に戻せません。')) return;
     records = {};
     records[TOPIC.id] = { items: {}, best: {} };
     saveRecords();
@@ -450,7 +450,7 @@
       else if (rb.prev) msgs.push('この条件の自己ベストは ' + rb.prev.c + '問・' + Calc.formatMs(rb.prev.ms) + '。');
     }
     if (round.fromChallenge && challenge && challenge.score != null) {
-      msgs.push('送った人は ' + challenge.score + '問 正解でした。');
+      msgs.push('シェアした人は ' + challenge.score + '問 正解でした。');
     }
     $('r-msg').textContent = msgs.join(' ');
     var miss = $('r-miss');

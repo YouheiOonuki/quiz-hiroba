@@ -296,7 +296,7 @@
       hq.appendChild(a);
     }
   }
-  function renderDrum() { $('h-drum').textContent = Snd.drum ? 'ジャン（止める）' : 'ドラムロール'; }
+  function renderDrum() { $('h-drum').textContent = Snd.drum ? 'ジャン（停止）' : 'ドラムロール'; }
 
   function startPlay() {
     Snd.ensure();   // 音はボタンを押した操作の中で準備する（iPhone などは操作の中でしか音を出せない）
