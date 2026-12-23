@@ -109,6 +109,13 @@ export function build() {
     './manifest.webmanifest', './favicon.svg', './apple-touch-icon.png'];
   sw = sw.replace(/(\/\/ PRECACHE-BEGIN[^\n]*\n)[\s\S]*?([ \t]*\/\/ PRECACHE-END)/, `$1${pre.map((u) => `  '${u}',\n`).join('')}$2`);
   out['sw.js'] = sw;
+
+  // 題材のページの「yorozu-craft トップ」の隣に、ジャンルへ戻る道の印。間の字は本館の tools/sync-common.mjs --foot が入れるので、今の頁の字を引き継ぐ（ひな形には置かない。--foot がページと見なすため）
+  const GENRE = /<!-- yorozu-foot:begin genre li -->.*?<!-- yorozu-foot:end -->/;
+  for (const t of topics) {
+    const rel = `${t.id}/index.html`, p = path.join(ROOT, rel), now = fs.existsSync(p) && fs.readFileSync(p, 'utf8').match(GENRE);
+    out[rel] = out[rel].replace('yorozu-craft トップ</a></li>', (m) => m + (now ? now[0] : '<!-- yorozu-foot:begin genre li --><!-- yorozu-foot:end -->'));
+  }
   return out;
 }
 
