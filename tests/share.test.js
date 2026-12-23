@@ -32,7 +32,7 @@ test('ちょうせんのリンク: 日時（UNIX 秒）が入り、読むと同�
 
 test('ちょうせんのリンクに入る欄と、使い方の「共有リンク」の文の列が同じ（Q-750、D595）', () => {
   // 欄 → 使い方の語。日時（d）は受け取った側の結果カードに出す（quiz.js の challenge.at）ので、リンクに残して字に書く
-  const WORD = { t: '題材', k: '出し方', m: '出し方', f: '出し方', n: '出し方', s: '問題の番号', p: '送った人の正解数', d: '結果の日時' };
+  const WORD = { t: '題材', k: '出し方', m: '出し方', f: '出し方', n: '出し方', s: '問題の番号', p: 'シェアした人の正解数', d: '結果の日時' };
   const t = TOPICS.find((x) => x.id === 'genso');
   const opt = { kind: t.kinds[0].key, mode: 'choice', filters: {}, count: 10, seed: 1234 };
   const keys = Object.keys(JSON.parse(Buffer.from(Calc.challengeToLink(t, opt, 8, AT).slice(3), 'base64url').toString()));

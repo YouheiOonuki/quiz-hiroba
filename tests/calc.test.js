@@ -101,7 +101,7 @@ test('normalizeFilters: 知らない値は既定に', () => {
 });
 
 // --- 共有リンク ---
-test('共有リンク: 往復すると同じ問題になり、送った人の正解数も届く', () => {
+test('共有リンク: 往復すると同じ問題になり、シェアした人の正解数も届く', () => {
   const opt = { kind: 'year', mode: 'typing', filters: { lv: 'all', per: 'kindai' }, count: 10, seed: 777 };
   const hash = C.challengeToLink(nengo, opt, 7);
   assert.match(hash, /^#s=[A-Za-z0-9_-]+$/);
@@ -134,8 +134,8 @@ test('記録: 正解・不正解を数え、最後にまちがえたものが「
   assert.deepEqual(C.weakIds(r, genso), ['1']);
 });
 
-// --- 入口の升目（Q-382） ---
-test('升目: 記録なしの題材・知らない題材は空（升目を出さない）', () => {
+// --- 入口のマス（Q-382） ---
+test('マス: 記録なしの題材・知らない題材は空（マスを出さない）', () => {
   assert.deepEqual(C.masu({}, genso), []);
   assert.deepEqual(C.masu(null, genso), []);
   assert.deepEqual(C.masu({ genso: { items: {}, best: {} } }, genso), []);
@@ -144,7 +144,7 @@ test('升目: 記録なしの題材・知らない題材は空（升目を出さ
   assert.deepEqual(C.masu({ genso: { items: { 1: { ok: 1, ng: 0, last: 1 } } } }, { id: 'genso' }), []);
 });
 
-test('升目: 題材のデータの順に 1 問 1 升。全部正解なら全部 ok', () => {
+test('マス: 題材のデータの順に 1 問 1 マス。全部正解なら全部 ok', () => {
   const items = {};
   genso.items.forEach((it) => { items[it.id] = { ok: 1, ng: 0, last: 1 }; });
   const m = C.masu({ genso: { items, best: {} } }, genso);
@@ -152,7 +152,7 @@ test('升目: 題材のデータの順に 1 問 1 升。全部正解なら全部
   assert.ok(m.every((s) => s === 'ok'));
 });
 
-test('升目: 直近まちがいは ng、まだ出ていない問題は none、並びはデータの順', () => {
+test('マス: 直近まちがいは ng、まだ出ていない問題は none、並びはデータの順', () => {
   let r = {};
   r = C.recordAnswer(r, 'nengo', String(nengo.items[2].id), true);
   r = C.recordAnswer(r, 'nengo', String(nengo.items[0].id), true);
@@ -163,7 +163,7 @@ test('升目: 直近まちがいは ng、まだ出ていない問題は none、�
   assert.equal(m.filter((s) => s === 'ng').length, C.weakIds(r, nengo).length);
 });
 
-test('升目: 題材のデータに無い問題の id は捨てる（それだけなら升目を出さない）', () => {
+test('マス: 題材のデータに無い問題の id は捨てる（それだけならマスを出さない）', () => {
   assert.deepEqual(C.masu({ genso: { items: { 999: { ok: 1, ng: 0, last: 1 }, x: { ok: 0, ng: 1, last: 0 } } } }, genso), []);
   const m = C.masu({ genso: { items: { 999: { ok: 1, ng: 0, last: 1 }, 1: { ok: 0, ng: 1, last: 0 } } } }, genso);
   assert.equal(m.length, genso.items.length);
